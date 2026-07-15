@@ -14,7 +14,6 @@ __pycache__/
 # Data and large binaries
 data/
 **/data/
-*.pkl
 *.zip
 *.tar.gz
 *.tgz
