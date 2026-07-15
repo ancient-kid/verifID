@@ -1,20 +1,46 @@
-const captureBtn = document.getElementById("captureBtn");
+/**
+ * Popup controller.
+ *
+ * Drives one analysis: ensure the content scripts are present, ask the content
+ * collector to capture a RawProfile, render a short summary plus the raw JSON,
+ * and persist the result. The model verdict is filled by the native-messaging
+ * host in the next phase; until then the verdict panel reports capture quality.
+ */
+
+const analyzeBtn = document.getElementById("analyzeBtn");
 const loadLastBtn = document.getElementById("loadLastBtn");
 const clearBtn = document.getElementById("clearBtn");
 const outputEl = document.getElementById("output");
 const statusText = document.getElementById("statusText");
+const verdictText = document.getElementById("verdictText");
+const verdictDetail = document.getElementById("verdictDetail");
+
+// Files that make up the isolated-world content bundle, in load order.
+const CONTENT_SCRIPTS = [
+  "utils/dom.js",
+  "parsers/twitterParser.js",
+  "collectors/twitterCollector.js",
+  "content/content.js"
+];
+const PAGE_HOOK = "page/page-hook.js";
+const X_URL_PATTERN = /^https:\/\/(x\.com|twitter\.com)\//i;
 
 function setStatus(text, tone = "neutral") {
   statusText.textContent = text;
-  statusText.style.color = tone === "error" ? "#f87171" : tone === "ok" ? "#34d399" : "#9aa4af";
+  statusText.style.color =
+    tone === "error" ? "#f87171" : tone === "ok" ? "#34d399" : "#9aa4af";
 }
 
-function pretty(value) {
-  return JSON.stringify(value, null, 2);
+function setVerdict(text, detail = "", tone = "neutral") {
+  verdictText.textContent = text;
+  verdictText.style.color =
+    tone === "bot" ? "#f87171" : tone === "human" ? "#34d399" : "#e6edf3";
+  verdictDetail.textContent = detail;
 }
 
 function setOutput(value) {
-  outputEl.textContent = typeof value === "string" ? value : pretty(value);
+  outputEl.textContent =
+    typeof value === "string" ? value : JSON.stringify(value, null, 2);
 }
 
 function sleep(ms) {
@@ -22,130 +48,140 @@ function sleep(ms) {
 }
 
 async function getActiveTab() {
-  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tabs?.[0] || null;
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab || null;
 }
 
-function sendMessageToTab(tabId, message) {
+function sendToTab(tabId, message) {
   return new Promise((resolve, reject) => {
     chrome.tabs.sendMessage(tabId, message, (response) => {
-      const err = chrome.runtime.lastError;
-      if (err) {
-        reject(new Error(err.message));
-        return;
-      }
-      resolve(response);
+      const error = chrome.runtime.lastError;
+      if (error) reject(new Error(error.message));
+      else resolve(response);
     });
   });
 }
 
-async function injectContentScript(tabId) {
+async function ensureInjected(tabId) {
+  try {
+    const pong = await sendToTab(tabId, { type: "PING" });
+    if (pong && pong.ok) return;
+  } catch {
+    /* not injected yet — inject below */
+  }
   await chrome.scripting.executeScript({
     target: { tabId },
-    files: ["content/content.js"]
+    world: "MAIN",
+    files: [PAGE_HOOK]
   });
-
-  await sleep(300);
+  await chrome.scripting.executeScript({
+    target: { tabId },
+    world: "ISOLATED",
+    files: CONTENT_SCRIPTS
+  });
+  await sleep(400);
 }
 
-async function captureCurrentTab() {
-  const tab = await getActiveTab();
-  if (!tab || !tab.id) {
-    throw new Error("No active tab found.");
-  }
+function captureDetail(raw) {
+  const p = raw.profile || {};
+  const source = raw.meta && raw.meta.source === "api" ? "API" : "DOM fallback";
+  return (
+    `Source: ${source} · followers: ${p.followers ?? "?"} · ` +
+    `posts: ${(raw.posts || []).length} · verified: ${p.verified}`
+  );
+}
 
-  const url = tab.url || "";
-  if (!/^https:\/\/(x\.com|twitter\.com)\//i.test(url)) {
+function renderVerdict(result, raw) {
+  if (result.ok) {
+    const pct = Math.round(result.fake_probability * 100);
+    if (result.label === "bot") {
+      setVerdict(`⚠ Likely FAKE / BOT`, `${pct}% fake · ${captureDetail(raw)}`, "bot");
+    } else {
+      setVerdict(`✓ Likely HUMAN`, `${pct}% fake · ${captureDetail(raw)}`, "human");
+    }
+    return;
+  }
+  if (result.reason === "incomplete") {
+    setVerdict(
+      "Can't classify — incomplete capture",
+      `Missing: ${(result.missing || []).join(", ")}. Reload the profile and retry.`,
+      "neutral"
+    );
+    return;
+  }
+  if (result.reason === "host") {
+    setVerdict(
+      "Model host not found",
+      "Run the native-host setup (docs/NATIVE_HOST_SETUP.md), then retry.",
+      "neutral"
+    );
+    return;
+  }
+  setVerdict("Classification error", result.error || "Unknown error", "neutral");
+}
+
+async function classify(raw) {
+  const result = await chrome.runtime.sendMessage({ type: "CLASSIFY", payload: raw });
+  renderVerdict(result || { ok: false, error: "No response" }, raw);
+}
+
+async function analyze() {
+  setStatus("Analyzing…", "neutral");
+  setOutput("Working…");
+  setVerdict("Analyzing…");
+
+  const tab = await getActiveTab();
+  if (!tab || !tab.id) throw new Error("No active tab.");
+  if (!X_URL_PATTERN.test(tab.url || "")) {
     throw new Error("Open a public X profile tab first.");
   }
 
-  let response = null;
-
-  try {
-    response = await sendMessageToTab(tab.id, { type: "CAPTURE_X_PROFILE" });
-  } catch {
-    await injectContentScript(tab.id);
-    response = await sendMessageToTab(tab.id, { type: "CAPTURE_X_PROFILE" });
-  }
-
+  await ensureInjected(tab.id);
+  const response = await sendToTab(tab.id, { type: "CAPTURE_X_PROFILE" });
   if (!response || !response.ok) {
     throw new Error(response?.error || "Capture failed.");
   }
 
-  return response.data;
+  const raw = response.data;
+  setOutput(raw);
+  setStatus("Captured — classifying…", "ok");
+  await chrome.runtime.sendMessage({ type: "STORE_RESULT", payload: raw });
+  await classify(raw);
+  setStatus("Done.", "ok");
 }
 
-async function loadLastResult() {
-  const data = await chrome.storage.local.get(["lastCapture", "captureHistory"]);
-  return {
-    lastCapture: data.lastCapture ?? null,
-    captureHistory: Array.isArray(data.captureHistory) ? data.captureHistory : []
-  };
-}
-
-async function saveLastResult(payload) {
-  await chrome.runtime.sendMessage({
-    type: "STORE_RESULT",
-    payload
-  });
-}
-
-captureBtn.addEventListener("click", async () => {
-  try {
-    setStatus("Capturing live data...", "neutral");
-    setOutput("Working...");
-
-    const result = await captureCurrentTab();
-    setOutput(result);
-    setStatus("Capture completed.", "ok");
-    await saveLastResult(result);
-  } catch (error) {
+analyzeBtn.addEventListener("click", () => {
+  analyze().catch((error) => {
     setStatus(error.message || String(error), "error");
-    setOutput({
-      ok: false,
-      error: error.message || String(error)
-    });
-  }
+    setVerdict("Failed", error.message || String(error));
+    setOutput({ ok: false, error: error.message || String(error) });
+  });
 });
 
 loadLastBtn.addEventListener("click", async () => {
-  try {
-    setStatus("Loading saved result...", "neutral");
-    const { lastCapture, captureHistory } = await loadLastResult();
-
-    if (!lastCapture) {
-      setOutput("No saved capture yet.");
-      setStatus("No saved capture found.", "neutral");
-      return;
-    }
-
-    setOutput({
-      lastCapture,
-      historyCount: captureHistory.length
-    });
-    setStatus("Loaded saved result.", "ok");
-  } catch (error) {
-    setStatus(error.message || String(error), "error");
+  const { lastCapture } = await chrome.storage.local.get(["lastCapture"]);
+  if (!lastCapture) {
+    setStatus("No saved capture.", "neutral");
+    setOutput("No saved capture yet.");
+    return;
   }
+  setOutput(lastCapture);
+  setVerdict("Loaded (not re-classified)", captureDetail(lastCapture), "neutral");
+  setStatus("Loaded saved result.", "ok");
 });
 
 clearBtn.addEventListener("click", async () => {
-  try {
-    setStatus("Clearing saved data...", "neutral");
-    await chrome.runtime.sendMessage({ type: "CLEAR_RESULTS" });
-    setOutput("Cleared.");
-    setStatus("Saved data cleared.", "ok");
-  } catch (error) {
-    setStatus(error.message || String(error), "error");
-  }
+  await chrome.runtime.sendMessage({ type: "CLEAR_RESULTS" });
+  setOutput("Cleared.");
+  setVerdict("Not analyzed yet");
+  setStatus("Saved data cleared.", "ok");
 });
 
 (async function init() {
-  const data = await chrome.storage.local.get(["lastCapture"]);
-  if (data.lastCapture) {
-    setOutput(data.lastCapture);
+  const { lastCapture } = await chrome.storage.local.get(["lastCapture"]);
+  if (lastCapture) {
+    setOutput(lastCapture);
+    setVerdict("Loaded (not re-classified)", captureDetail(lastCapture), "neutral");
     setStatus("Loaded previous capture.", "ok");
-  } else {
-    setStatus("Idle", "neutral");
   }
 })();

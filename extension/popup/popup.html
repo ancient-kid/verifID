@@ -3,20 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>X Profile Extractor</title>
+    <title>VerifID — Fake Account Detector</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <div class="wrap">
       <header>
-        <h1>X Profile Extractor</h1>
-        <p>Quick test for public X profile data.</p>
+        <h1>VerifID</h1>
+        <p>Machine-learning fake/bot detection for X profiles.</p>
       </header>
 
       <section class="controls">
-        <button id="captureBtn" class="primary">Capture current tab</button>
-        <button id="loadLastBtn" class="secondary">Load last result</button>
-        <button id="clearBtn" class="ghost">Clear saved data</button>
+        <button id="analyzeBtn" class="primary">Analyze profile</button>
+        <button id="loadLastBtn" class="secondary">Last result</button>
+        <button id="clearBtn" class="ghost">Clear</button>
+      </section>
+
+      <section class="verdict" id="verdictPanel">
+        <div class="label">Verdict</div>
+        <div id="verdictText" class="verdict-text">Not analyzed yet</div>
+        <div id="verdictDetail" class="verdict-detail"></div>
       </section>
 
       <section class="status">
@@ -25,8 +31,8 @@
       </section>
 
       <section class="output">
-        <div class="label">JSON</div>
-        <pre id="output">Open a public X profile and click "Capture current tab".</pre>
+        <div class="label">RawProfile (JSON)</div>
+        <pre id="output">Open a public X profile and click "Analyze profile".</pre>
       </section>
     </div>
 

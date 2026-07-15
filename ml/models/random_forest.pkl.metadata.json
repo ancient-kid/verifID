@@ -28,17 +28,17 @@
   ],
   "n_features": 25,
   "model_class": "sklearn.ensemble._forest.RandomForestClassifier",
-  "sklearn_version": "1.8.0",
+  "sklearn_version": "1.9.0",
   "label_encoding": {
     "human": 0,
     "bot": 1
   },
-  "created_at": "2026-07-15T10:01:27.133487+00:00",
+  "created_at": "2026-07-15T10:39:07.813434+00:00",
   "extra": {
-    "roc_auc": 0.9066,
-    "test_accuracy": 0.8259,
-    "test_f1": 0.8543,
-    "tuned_threshold": 0.4901,
+    "roc_auc": 0.9073,
+    "test_accuracy": 0.8284,
+    "test_f1": 0.8579,
+    "tuned_threshold": 0.4555,
     "max_posts": 20,
     "n_estimators": 300,
     "train_size": 8278,

@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "X Profile Extractor",
-  "version": "0.1.0",
-  "description": "Test extension that extracts publicly visible X profile data.",
-  "permissions": ["activeTab", "tabs", "scripting", "storage"],
-  "host_permissions": ["https://x.com/*"],
+  "name": "VerifID — Fake Account Detector",
+  "version": "0.2.0",
+  "description": "Detects fake/bot X (Twitter) accounts using machine learning.",
+  "permissions": ["activeTab", "tabs", "scripting", "storage", "nativeMessaging"],
+  "host_permissions": ["https://x.com/*", "https://twitter.com/*"],
   "background": {
     "service_worker": "background/background.js",
     "type": "module"
@@ -15,9 +15,21 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://x.com/*"],
-      "js": ["content/content.js"],
-      "run_at": "document_idle"
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["page/page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": [
+        "utils/dom.js",
+        "parsers/twitterParser.js",
+        "collectors/twitterCollector.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
     }
   ]
 }
