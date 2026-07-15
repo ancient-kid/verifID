@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>X Profile Extractor</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>X Profile Extractor</h1>
+        <p>Quick test for public X profile data.</p>
+      </header>
+
+      <section class="controls">
+        <button id="captureBtn" class="primary">Capture current tab</button>
+        <button id="loadLastBtn" class="secondary">Load last result</button>
+        <button id="clearBtn" class="ghost">Clear saved data</button>
+      </section>
+
+      <section class="status">
+        <div class="label">Status</div>
+        <div id="statusText" class="status-text">Idle</div>
+      </section>
+
+      <section class="output">
+        <div class="label">JSON</div>
+        <pre id="output">Open a public X profile and click "Capture current tab".</pre>
+      </section>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
