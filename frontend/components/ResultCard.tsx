@@ -50,7 +50,7 @@ export default function ResultCard({ result }: ResultCardProps) {
             </span>
           )}
           <span className="text-xs text-[var(--secondary-foreground)]">
-            via {source}
+            via {source} ({result.platform === "instagram" ? "Instagram" : "X"})
           </span>
         </div>
 

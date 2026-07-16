@@ -32,7 +32,7 @@
       return true;
     }
 
-    if (message.type === "CAPTURE_X_PROFILE") {
+    if (message.type === "CAPTURE_X_PROFILE" || message.type === "CAPTURE_PROFILE") {
       if (!VID.collector) {
         sendResponse({ ok: false, error: "Collector not initialized yet." });
         return true;

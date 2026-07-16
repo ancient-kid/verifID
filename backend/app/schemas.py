@@ -8,6 +8,7 @@ _ML_ROOT = Path(__file__).resolve().parent.parent.parent / "ml"
 if str(_ML_ROOT) not in sys.path:
     sys.path.insert(0, str(_ML_ROOT))
 
+# pyrefly: ignore [missing-import]
 from schemas.raw_profile import RawProfile
 
 class AnalyzeRequest(BaseModel):
@@ -31,6 +32,12 @@ class ProfileResponse(BaseModel):
     avatarUrl: Optional[str] = Field(None, alias="avatarUrl")
     defaultProfile: bool = Field(default=False, alias="defaultProfile")
     defaultProfileImage: bool = Field(default=False, alias="defaultProfileImage")
+    
+    # Instagram fields (optional, null for X)
+    fullName: Optional[str] = Field(None, alias="fullName")
+    isPrivate: Optional[bool] = Field(None, alias="isPrivate")
+    hasProfilePic: Optional[bool] = Field(None, alias="hasProfilePic")
+    externalUrl: Optional[str] = Field(None, alias="externalUrl")
 
 class ReasonResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
@@ -46,6 +53,7 @@ class ReasonResponse(BaseModel):
 class AnalysisResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
+    platform: str = "x"
     username: str
     url: str
     verdict: str

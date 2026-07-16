@@ -117,7 +117,7 @@ export default function Home() {
         {result && (
           <div className="space-y-8 w-full">
             <ResultCard result={result} />
-            <ProfileHeader profile={result.profile} />
+            <ProfileHeader profile={result.profile} platform={result.platform} />
             <ReasonList reasons={result.reasons} />
           </div>
         )}

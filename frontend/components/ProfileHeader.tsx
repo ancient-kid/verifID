@@ -4,9 +4,10 @@ import { Profile } from "@/lib/types";
 
 interface ProfileHeaderProps {
   profile: Profile;
+  platform?: "x" | "instagram";
 }
 
-export default function ProfileHeader({ profile }: ProfileHeaderProps) {
+export default function ProfileHeader({ profile, platform = "x" }: ProfileHeaderProps) {
   const {
     username,
     displayName,
@@ -90,9 +91,18 @@ export default function ProfileHeader({ profile }: ProfileHeaderProps) {
             {bio || <span className="italic text-[var(--secondary-foreground)]">No biography provided.</span>}
           </p>
 
-          <p className="text-xs text-[var(--secondary-foreground)]">
-            Account created: <span className="font-semibold text-[var(--foreground)]">{createDate}</span>
-          </p>
+          {platform === "instagram" ? (
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--secondary-foreground)] pt-0.5">
+              <span>Account Type: <span className="font-semibold text-[var(--foreground)]">{profile.isPrivate ? "Private" : "Public"}</span></span>
+              {profile.externalUrl && (
+                <span>Website: <a href={profile.externalUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline font-medium">{profile.externalUrl}</a></span>
+              )}
+            </div>
+          ) : (
+            <p className="text-xs text-[var(--secondary-foreground)]">
+              Account created: <span className="font-semibold text-[var(--foreground)]">{createDate}</span>
+            </p>
+          )}
         </div>
       </div>
 
@@ -110,10 +120,17 @@ export default function ProfileHeader({ profile }: ProfileHeaderProps) {
           <span className="text-xs text-[var(--secondary-foreground)] font-medium">Total Posts</span>
           <span className="text-lg font-bold text-[var(--foreground)] mt-0.5">{formatCount(totalPosts)}</span>
         </div>
-        <div className="flex flex-col p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-center sm:text-left">
-          <span className="text-xs text-[var(--secondary-foreground)] font-medium">Listed In</span>
-          <span className="text-lg font-bold text-[var(--foreground)] mt-0.5">{formatCount(listedCount)}</span>
-        </div>
+        {platform === "instagram" ? (
+          <div className="flex flex-col p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-center sm:text-left">
+            <span className="text-xs text-[var(--secondary-foreground)] font-medium">Avatar Image</span>
+            <span className="text-lg font-bold text-[var(--foreground)] mt-0.5">{profile.hasProfilePic ? "Custom" : "Default"}</span>
+          </div>
+        ) : (
+          <div className="flex flex-col p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-center sm:text-left">
+            <span className="text-xs text-[var(--secondary-foreground)] font-medium">Listed In</span>
+            <span className="text-lg font-bold text-[var(--foreground)] mt-0.5">{formatCount(listedCount)}</span>
+          </div>
+        )}
       </div>
     </div>
   );

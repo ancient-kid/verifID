@@ -122,7 +122,7 @@ function AnalyzeContent() {
         {result && (
           <div className="space-y-8 w-full animate-fade-in">
             <ResultCard result={result} />
-            <ProfileHeader profile={result.profile} />
+            <ProfileHeader profile={result.profile} platform={result.platform} />
             <ReasonList reasons={result.reasons} />
           </div>
         )}
@@ -131,7 +131,7 @@ function AnalyzeContent() {
       {/* Footer */}
       <footer className="border-t border-[var(--card-border)] bg-[var(--card-bg)] py-6 text-center text-xs text-[var(--secondary-foreground)] transition-colors duration-300">
         <div className="max-w-6xl mx-auto px-4">
-          <p>© {new Date().getFullYear()} VerifID. Hand-off analysis uses data captured directly from X's GraphQL API.</p>
+          <p>© {new Date().getFullYear()} VerifID. Hand-off analysis uses data captured directly from the platform's API.</p>
         </div>
       </footer>
     </div>

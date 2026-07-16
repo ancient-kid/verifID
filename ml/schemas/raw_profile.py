@@ -110,7 +110,9 @@ class Profile(BaseModel):
         description="Lifetime post count (statuses_count).",
     )
     listed_count: NonNegativeInt | None = Field(
-        default=None, description="Number of public lists the account is on."
+        default=None,
+        alias="listedCount",
+        description="Number of public lists the account is on.",
     )
     account_created_at: datetime | None = Field(
         default=None,
@@ -121,10 +123,14 @@ class Profile(BaseModel):
         default=None, alias="avatarUrl", description="Custom avatar URL if any."
     )
     default_profile: bool = Field(
-        default=False, description="Still using the default profile theme."
+        default=False,
+        alias="defaultProfile",
+        description="Still using the default profile theme.",
     )
     default_profile_image: bool = Field(
-        default=False, description="Still using the default avatar."
+        default=False,
+        alias="defaultProfileImage",
+        description="Still using the default avatar.",
     )
 
 

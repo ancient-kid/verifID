@@ -4,13 +4,18 @@
   "version": "0.2.0",
   "description": "Detects fake/bot X (Twitter) accounts using machine learning.",
   "permissions": ["activeTab", "tabs", "scripting", "storage", "nativeMessaging"],
-  "host_permissions": ["https://x.com/*", "https://twitter.com/*"],
+  "host_permissions": [
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://www.instagram.com/*",
+    "https://instagram.com/*"
+  ],
   "background": {
     "service_worker": "background/background.js",
     "type": "module"
   },
   "action": {
-    "default_title": "Analyze X Profile",
+    "default_title": "Analyze Profile",
     "default_popup": "popup/popup.html"
   },
   "content_scripts": [
@@ -21,11 +26,28 @@
       "world": "MAIN"
     },
     {
+      "matches": ["https://www.instagram.com/*", "https://instagram.com/*"],
+      "js": ["page/instagram-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
       "matches": ["https://x.com/*", "https://twitter.com/*"],
       "js": [
         "utils/dom.js",
         "parsers/twitterParser.js",
         "collectors/twitterCollector.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    },
+    {
+      "matches": ["https://www.instagram.com/*", "https://instagram.com/*"],
+      "js": [
+        "utils/instagramDom.js",
+        "parsers/instagramParser.js",
+        "collectors/instagramCollector.js",
         "content/content.js"
       ],
       "run_at": "document_idle",

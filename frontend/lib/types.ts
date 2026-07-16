@@ -20,10 +20,16 @@ export interface Profile {
   avatarUrl?: string | null;
   defaultProfile: boolean;
   defaultProfileImage: boolean;
+  
+  // Instagram specific
+  fullName?: string | null;
+  isPrivate?: boolean | null;
+  hasProfilePic?: boolean | null;
+  externalUrl?: string | null;
 }
 
 export interface RawProfile {
-  platform: "x" | "reddit";
+  platform: "x" | "instagram" | "reddit";
   extractedAt: string;
   profile: Profile;
   posts: Post[];
@@ -40,6 +46,7 @@ export interface ReasonResponse {
 }
 
 export interface AnalysisResponse {
+  platform: "x" | "instagram";
   username: string;
   url: string;
   verdict: "bot" | "human" | "unknown";

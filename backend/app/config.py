@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     collector_provider: str = Field(default="mock", alias="COLLECTOR_PROVIDER")
     scraper_api_key: str | None = Field(default=None, alias="SCRAPER_API_KEY")
     cors_origins_str: str = Field(default="http://localhost:3000", alias="CORS_ORIGINS")
+    instagram_model_dir: str = Field(default="../instagram", alias="INSTAGRAM_MODEL_DIR")
 
     @property
     def cors_origins(self) -> List[str]:

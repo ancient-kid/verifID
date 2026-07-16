@@ -83,6 +83,17 @@
     const verified = Boolean(
       legacy.verified || blueVerified || (verification && verification.verified)
     );
+
+    // X periodically migrates fields out of `legacy`; if listed_count is not
+    // where we expect it, deep-search the whole payload for it.
+    let listedCount = legacy.listed_count;
+    if (listedCount === undefined || listedCount === null) {
+      const listedNode = deepFind(
+        payload,
+        (node) => node.listed_count !== undefined && node.listed_count !== null
+      )[0];
+      listedCount = listedNode ? listedNode.listed_count : null;
+    }
     const avatar =
       legacy.profile_image_url_https ||
       (result && result.avatar && result.avatar.image_url) ||
@@ -96,7 +107,7 @@
       followers: legacy.followers_count ?? null,
       following: legacy.friends_count ?? null,
       totalPosts: legacy.statuses_count ?? null,
-      listedCount: legacy.listed_count ?? null,
+      listedCount: listedCount ?? null,
       defaultProfile: Boolean(legacy.default_profile),
       defaultProfileImage: Boolean(legacy.default_profile_image),
       accountCreatedAt: toIso(legacy.created_at || core.created_at),

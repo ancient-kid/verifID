@@ -13,8 +13,10 @@ from app.ml_bridge import predictor
 from app.schemas import AnalysisResponse, AnalyzeUrlRequest
 from app.collectors.base import BaseCollector, ProfileNotFoundError, ScraperError
 from app.collectors.factory import get_collector
-from app.analysis import run_analysis
+from app.analysis import run_analysis, run_instagram_analysis
+# pyrefly: ignore [missing-import]
 from schemas.raw_profile import RawProfile
+from app.instagram.schema import InstagramCapture
 
 app = FastAPI(
     title="VerifID Backend API",
@@ -46,23 +48,34 @@ async def health():
 @app.post("/analyze", response_model=AnalysisResponse)
 async def analyze(payload: dict):
     """
-    Analyze a pre-captured RawProfile JSON payload (used by extension hand-off).
-    Accepts either a wrapped object {"capture": ...} or a direct RawProfile.
+    Analyze a pre-captured RawProfile or InstagramCapture JSON payload (used by extension hand-off).
+    Accepts either a wrapped object {"capture": ...} or a direct capture.
     """
     if "capture" in payload:
         capture_data = payload["capture"]
     else:
         capture_data = payload
 
-    try:
-        raw_profile = RawProfile.model_validate(capture_data)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Invalid RawProfile capture payload format: {str(exc)}"
-        )
+    platform = capture_data.get("platform", "x")
 
-    return run_analysis(raw_profile, source="extension")
+    if platform == "instagram":
+        try:
+            ig_capture = InstagramCapture.model_validate(capture_data)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Invalid InstagramCapture payload format: {str(exc)}"
+            )
+        return run_instagram_analysis(ig_capture, source="extension")
+    else:
+        try:
+            raw_profile = RawProfile.model_validate(capture_data)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Invalid RawProfile capture payload format: {str(exc)}"
+            )
+        return run_analysis(raw_profile, source="extension")
 
 @app.post("/analyze-url", response_model=AnalysisResponse)
 async def analyze_url(payload: AnalyzeUrlRequest):
