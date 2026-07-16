@@ -8,12 +8,22 @@
  */
 
 const analyzeBtn = document.getElementById("analyzeBtn");
+const detailedAnalysisBtn = document.getElementById("detailedAnalysisBtn");
 const loadLastBtn = document.getElementById("loadLastBtn");
 const clearBtn = document.getElementById("clearBtn");
 const outputEl = document.getElementById("output");
 const statusText = document.getElementById("statusText");
 const verdictText = document.getElementById("verdictText");
 const verdictDetail = document.getElementById("verdictDetail");
+
+let currentCapture = null;
+
+function base64urlEncode(jsonObj) {
+  const jsonString = JSON.stringify(jsonObj);
+  const binaryString = unescape(encodeURIComponent(jsonString));
+  const base64 = btoa(binaryString);
+  return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
 
 // Files that make up the isolated-world content bundle, in load order.
 const CONTENT_SCRIPTS = [
@@ -143,6 +153,8 @@ async function analyze() {
   }
 
   const raw = response.data;
+  currentCapture = raw;
+  detailedAnalysisBtn.style.display = "inline-block";
   setOutput(raw);
   setStatus("Captured — classifying…", "ok");
   await chrome.runtime.sendMessage({ type: "STORE_RESULT", payload: raw });
@@ -165,6 +177,8 @@ loadLastBtn.addEventListener("click", async () => {
     setOutput("No saved capture yet.");
     return;
   }
+  currentCapture = lastCapture;
+  detailedAnalysisBtn.style.display = "inline-block";
   setOutput(lastCapture);
   setVerdict("Loaded (not re-classified)", captureDetail(lastCapture), "neutral");
   setStatus("Loaded saved result.", "ok");
@@ -172,14 +186,28 @@ loadLastBtn.addEventListener("click", async () => {
 
 clearBtn.addEventListener("click", async () => {
   await chrome.runtime.sendMessage({ type: "CLEAR_RESULTS" });
+  currentCapture = null;
+  detailedAnalysisBtn.style.display = "none";
   setOutput("Cleared.");
   setVerdict("Not analyzed yet");
   setStatus("Saved data cleared.", "ok");
 });
 
+detailedAnalysisBtn.addEventListener("click", () => {
+  if (!currentCapture) {
+    setStatus("No capture available.", "error");
+    return;
+  }
+  const base64 = base64urlEncode(currentCapture);
+  const url = `http://localhost:3000/analyze?data=${base64}`;
+  chrome.tabs.create({ url });
+});
+
 (async function init() {
   const { lastCapture } = await chrome.storage.local.get(["lastCapture"]);
   if (lastCapture) {
+    currentCapture = lastCapture;
+    detailedAnalysisBtn.style.display = "inline-block";
     setOutput(lastCapture);
     setVerdict("Loaded (not re-classified)", captureDetail(lastCapture), "neutral");
     setStatus("Loaded previous capture.", "ok");

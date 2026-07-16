@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+httpx
+pydantic-settings
+pydantic>=2.0
+pandas
+scikit-learn
+joblib
