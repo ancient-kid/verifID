@@ -106,9 +106,6 @@
       username: usernameFromUrl(),
       displayName,
       bio: bioNode ? textOf(bioNode) : "",
-      verified: Boolean(
-        document.querySelector('svg[aria-label*="Verified" i]')
-      ),
       followers: scrapeFollowers(),
       following: scrapeFollowing(),
       totalPosts: scrapeTotalPostsHint(),

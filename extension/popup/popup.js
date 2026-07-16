@@ -87,7 +87,7 @@ function captureDetail(raw) {
   const source = raw.meta && raw.meta.source === "api" ? "API" : "DOM fallback";
   return (
     `Source: ${source} · followers: ${p.followers ?? "?"} · ` +
-    `posts: ${(raw.posts || []).length} · verified: ${p.verified}`
+    `posts: ${(raw.posts || []).length}`
   );
 }
 

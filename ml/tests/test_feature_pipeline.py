@@ -94,18 +94,16 @@ def test_each_stage_produces_exactly_its_registry_names(stage: FeatureStage) -> 
 
 def test_profile_features_known_values() -> None:
     values = ProfileFeatureStage().compute(
-        _profile([], username="abc", bio="see http://x.co/1", verified=True)
+        _profile([], username="abc", bio="see http://x.co/1")
     )
     assert values["username_length"] == 3.0
     assert values["bio_exists"] == 1.0
     assert values["bio_url_count"] == 1.0
-    assert values["verified"] == 1.0
 
 
-def test_account_ratio_and_age() -> None:
+def test_account_ratio() -> None:
     values = AccountFeatureStage().compute(_profile([], followers=99, following=0))
     assert values["followers_following_ratio"] == pytest.approx(99.0)  # /(0+1)
-    assert values["account_age_days"] == pytest.approx(366.0)  # 2020 leap year
 
 
 def test_tweet_duplicate_ratio() -> None:

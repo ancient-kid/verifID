@@ -31,9 +31,9 @@ _COMPLETE_CAPTURE = {
     "extractedAt": "2026-07-15T08:43:02Z",
     "profile": {
         "username": "imVkohli", "displayName": "Virat Kohli",
-        "bio": "A proud husband and father", "verified": True,
+        "bio": "A proud husband and father",
         "followers": "70.6M", "following": 59, "totalPosts": 2935,
-        "listedCount": 4200, "defaultProfile": False,
+        "listedCount": 4200,
         "defaultProfileImage": False,
         "accountCreatedAt": "2009-09-06T00:00:00Z",
     },
@@ -57,8 +57,8 @@ def _profile(**overrides) -> RawProfile:
 
 def test_missing_required_fields_flags_absent_values() -> None:
     assert missing_required_fields(_profile()) == []
-    partial = _profile(followers=None, listed_count=None)
-    assert set(missing_required_fields(partial)) == {"followers", "listed_count"}
+    partial = _profile(followers=None, following=None)
+    assert set(missing_required_fields(partial)) == {"followers", "following"}
 
 
 # ------------------------- native framing round-trip -----------------------
@@ -158,6 +158,6 @@ def test_predictor_rejects_incomplete_capture() -> None:
 
     incomplete = json.loads(json.dumps(_COMPLETE_CAPTURE))
     incomplete["profile"]["followers"] = None
-    incomplete["profile"]["totalPosts"] = None
+    incomplete["profile"]["following"] = None
     with pytest.raises(IncompleteProfileError):
         Predictor(_MODEL_PATH).predict_capture(incomplete)

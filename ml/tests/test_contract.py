@@ -57,9 +57,9 @@ def test_feature_vector_ordered_values_follow_registry() -> None:
 def test_out_of_range_flags_bound_violations() -> None:
     mapping = {name: 0.0 for name in feature_names()}
     mapping["url_ratio"] = 1.5  # ratio bounded to [0, 1]
-    mapping["followers"] = -3.0  # count bounded to >= 0
+    mapping["bio_length"] = -3.0  # count bounded to >= 0
     offenders = FeatureVector.from_mapping(mapping).out_of_range()
-    assert set(offenders) == {"url_ratio", "followers"}
+    assert set(offenders) == {"url_ratio", "bio_length"}
 
 
 def test_raw_profile_parses_extension_json() -> None:

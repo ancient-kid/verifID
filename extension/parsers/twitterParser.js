@@ -26,7 +26,10 @@
       const node = stack.pop();
       visited += 1;
       if (!node || typeof node !== "object") continue;
-      if (predicate(node)) found.push(node);
+      if (predicate(node)) {
+        found.push(node);
+        continue;
+      }
       for (const key in node) {
         const value = node[key];
         if (value && typeof value === "object") stack.push(value);
@@ -80,9 +83,7 @@
       if (!legacy) return null;
     }
 
-    const verified = Boolean(
-      legacy.verified || blueVerified || (verification && verification.verified)
-    );
+
     const avatar =
       legacy.profile_image_url_https ||
       (result && result.avatar && result.avatar.image_url) ||
@@ -92,12 +93,10 @@
       username: legacy.screen_name || core.screen_name || "",
       displayName: legacy.name || core.name || "",
       bio: legacy.description || "",
-      verified,
       followers: legacy.followers_count ?? null,
       following: legacy.friends_count ?? null,
       totalPosts: legacy.statuses_count ?? null,
       listedCount: legacy.listed_count ?? null,
-      defaultProfile: Boolean(legacy.default_profile),
       defaultProfileImage: Boolean(legacy.default_profile_image),
       accountCreatedAt: toIso(legacy.created_at || core.created_at),
       avatarUrl: upscaleAvatar(avatar)
@@ -146,12 +145,10 @@
       username: pick(user.username, dom.username || ""),
       displayName: pick(user.displayName, dom.displayName || ""),
       bio: pick(user.bio, dom.bio || ""),
-      verified: user.verified ?? dom.verified ?? false,
       followers: pick(user.followers, dom.followers ?? null),
       following: pick(user.following, dom.following ?? null),
       totalPosts: pick(user.totalPosts, dom.totalPosts ?? null),
       listedCount: user.listedCount ?? null,
-      defaultProfile: user.defaultProfile ?? false,
       defaultProfileImage: user.defaultProfileImage ?? false,
       accountCreatedAt: user.accountCreatedAt ?? null,
       joinedHint: dom.joinedHint || "",

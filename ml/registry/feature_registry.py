@@ -129,22 +129,6 @@ _FEATURES: tuple[FeatureSpec, ...] = (
         minimum=0,
     ),
     FeatureSpec(
-        "verified",
-        PipelineStage.PROFILE,
-        FeatureCategory.PROFILE,
-        "1 if the account is verified, else 0.",
-        minimum=0,
-        maximum=1,
-    ),
-    FeatureSpec(
-        "default_profile",
-        PipelineStage.PROFILE,
-        FeatureCategory.PROFILE,
-        "1 if the account still uses the default profile theme, else 0.",
-        minimum=0,
-        maximum=1,
-    ),
-    FeatureSpec(
         "default_profile_image",
         PipelineStage.PROFILE,
         FeatureCategory.PROFILE,
@@ -162,47 +146,13 @@ _FEATURES: tuple[FeatureSpec, ...] = (
     ),
     # -- account_features: numeric account statistics ------------------------
     FeatureSpec(
-        "followers",
-        PipelineStage.ACCOUNT,
-        FeatureCategory.PROFILE,
-        "Follower count.",
-        minimum=0,
-    ),
-    FeatureSpec(
-        "following",
-        PipelineStage.ACCOUNT,
-        FeatureCategory.PROFILE,
-        "Following (friends) count.",
-        minimum=0,
-    ),
-    FeatureSpec(
         "followers_following_ratio",
         PipelineStage.ACCOUNT,
         FeatureCategory.PROFILE,
         "followers / (following + 1); low for follow-spam bots.",
         minimum=0,
     ),
-    FeatureSpec(
-        "listed_count",
-        PipelineStage.ACCOUNT,
-        FeatureCategory.PROFILE,
-        "Number of public lists the account appears on.",
-        minimum=0,
-    ),
-    FeatureSpec(
-        "total_posts",
-        PipelineStage.ACCOUNT,
-        FeatureCategory.PROFILE,
-        "Lifetime status/post count (statuses_count).",
-        minimum=0,
-    ),
-    FeatureSpec(
-        "account_age_days",
-        PipelineStage.ACCOUNT,
-        FeatureCategory.PROFILE,
-        "Age in days at snapshot time (snapshot date minus creation date).",
-        minimum=0,
-    ),
+
     # -- tweet_features: structural statistics over recent posts -------------
     FeatureSpec(
         "average_tweet_length",

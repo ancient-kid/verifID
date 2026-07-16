@@ -96,7 +96,6 @@ class Profile(BaseModel):
         default="", alias="displayName", description="Human-readable display name."
     )
     bio: str = Field(default="", description="Profile description/bio text.")
-    verified: bool = Field(default=False, description="Verified badge present.")
 
     followers: NonNegativeInt | None = Field(
         default=None, description="Follower count; populated by a valid capture."
@@ -119,9 +118,6 @@ class Profile(BaseModel):
     )
     avatar_url: str | None = Field(
         default=None, alias="avatarUrl", description="Custom avatar URL if any."
-    )
-    default_profile: bool = Field(
-        default=False, description="Still using the default profile theme."
     )
     default_profile_image: bool = Field(
         default=False, description="Still using the default avatar."

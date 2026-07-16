@@ -135,14 +135,12 @@ class Twibot20Adapter(BaseAdapter):
             username=clean_text(source.get("screen_name")),
             display_name=clean_text(source.get("name")),
             bio=clean_text(source.get("description")),
-            verified=to_bool(source.get("verified")),
             followers=to_optional_int(source.get("followers_count")),
             following=to_optional_int(source.get("friends_count")),
             total_posts=to_optional_int(source.get("statuses_count")),
             listed_count=to_optional_int(source.get("listed_count")),
             account_created_at=parse_twitter_datetime(source.get("created_at")),
             avatar_url=clean_optional_str(source.get("profile_image_url_https")),
-            default_profile=to_bool(source.get("default_profile")),
             default_profile_image=to_bool(source.get("default_profile_image")),
         )
 

@@ -60,8 +60,6 @@ class ProfileFeatureStage(FeatureStage):
             "bio_exists": float(bool(bio)),
             "bio_length": float(len(bio)),
             "bio_url_count": float(len(find_urls(bio))),
-            "verified": float(account.verified),
-            "default_profile": float(account.default_profile),
             "default_profile_image": float(account.default_profile_image),
             "avatar_exists": float(bool(account.avatar_url)),
         }

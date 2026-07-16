@@ -12,9 +12,9 @@ from collections import Counter
 
 from feature_pipeline.base_stage import FeatureStage, collect_post_texts
 from feature_pipeline.tokenizer import (
+    find_external_urls,
     find_hashtags,
     find_mentions,
-    find_urls,
     normalize_for_dedup,
 )
 from registry.feature_registry import PipelineStage
@@ -55,7 +55,7 @@ class TweetFeatureStage(FeatureStage):
             return dict(_EMPTY)
 
         total_length = sum(len(text) for text in texts)
-        with_url = sum(1 for text in texts if find_urls(text))
+        with_url = sum(1 for text in texts if find_external_urls(text))
         with_mention = sum(1 for text in texts if find_mentions(text))
         with_hashtag = sum(1 for text in texts if find_hashtags(text))
         return {

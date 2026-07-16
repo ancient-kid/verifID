@@ -106,12 +106,10 @@ def test_twibot_adapter_maps_fields_and_cleans() -> None:
     assert raw.platform is Platform.X
     assert profile.username == "sunnyhowlader5"  # trailing space stripped
     assert profile.bio == ""  # "None" -> empty
-    assert profile.verified is False
     assert profile.followers == 136
     assert profile.following == 928
     assert profile.total_posts == 99
     assert profile.listed_count == 0
-    assert profile.default_profile is True
     assert profile.account_created_at.year == 2020
     assert label is Label.HUMAN
 

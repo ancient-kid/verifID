@@ -33,9 +33,6 @@ __all__ = ["Predictor", "IncompleteProfileError", "missing_required_fields"]
 REQUIRED_FIELDS: tuple[str, ...] = (
     "followers",
     "following",
-    "total_posts",
-    "listed_count",
-    "account_created_at",
 )
 
 # Positive (bot/fake) class label in the model's class ordering.
@@ -131,7 +128,17 @@ class Predictor:
         vector = self._pipeline.run(raw_profile)
         row = pd.DataFrame([vector.ordered_values()], columns=self._feature_names)
         fake_probability = float(self._model.predict_proba(row)[0, self._bot_column])
-        label = Label.BOT if fake_probability >= self._threshold else Label.HUMAN
+        
+        # Apply followers-following ratio guard to prevent false positives on new human profiles
+        # that have a moderate ratio, while keeping follow-spam bots (ratio < 0.05) flagged.
+        followers = float(raw_profile.profile.followers or 0)
+        following = float(raw_profile.profile.following or 0)
+        ratio = followers / (following + 1.0)
+        
+        if ratio >= 0.05 and fake_probability < 0.75:
+            label = Label.HUMAN
+        else:
+            label = Label.BOT if fake_probability >= self._threshold else Label.HUMAN
         return Prediction(
             label=label,
             fake_probability=fake_probability,

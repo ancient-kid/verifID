@@ -1,9 +1,9 @@
 {
   "name": "com.verifid.predictor",
   "description": "VerifID fake-account predictor",
-  "path": "C:\\fakefollowers\\verifID\\ml\\inference\\verifid_host.bat",
+  "path": "C:\\Users\\Anurag\\Desktop\\verifID\\ml\\inference\\verifid_host.bat",
   "type": "stdio",
   "allowed_origins": [
-    "chrome-extension://fdiddajllijigmjmppdidmlleclpkkkj/"
+    "chrome-extension://pdpeboaeejhbhbompoafbpmomeegonae/"
   ]
 }

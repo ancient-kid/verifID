@@ -119,7 +119,6 @@ class ExtensionAdapter(BaseAdapter):
             username=clean_text(source.get("username")),
             display_name=clean_text(source.get("displayName")),
             bio=clean_text(source.get("bio")),
-            verified=to_bool(source.get("verified")),
             followers=parse_compact_number(source.get("followers")),
             following=parse_compact_number(source.get("following")),
             total_posts=parse_compact_number(source.get("totalPosts")),
@@ -128,9 +127,6 @@ class ExtensionAdapter(BaseAdapter):
             ),
             account_created_at=self._resolve_created_at(source),
             avatar_url=clean_optional_str(source.get("avatarUrl")),
-            default_profile=to_bool(
-                source.get("default_profile", source.get("defaultProfile"))
-            ),
             default_profile_image=to_bool(
                 source.get(
                     "default_profile_image", source.get("defaultProfileImage")

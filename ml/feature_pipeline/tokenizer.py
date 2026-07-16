@@ -19,6 +19,7 @@ import string
 
 __all__ = [
     "find_urls",
+    "find_external_urls",
     "find_mentions",
     "find_hashtags",
     "word_tokens",
@@ -27,6 +28,7 @@ __all__ = [
 ]
 
 _URL_RE = re.compile(r"https?://\S+", re.IGNORECASE)
+_TCO_RE = re.compile(r"https?://t\.co/\S+", re.IGNORECASE)
 _MENTION_RE = re.compile(r"@(\w+)")
 _HASHTAG_RE = re.compile(r"#(\w+)")
 _WHITESPACE_RE = re.compile(r"\s+")
@@ -64,6 +66,22 @@ def find_urls(text: str) -> list[str]:
     """
     return _URL_RE.findall(text)
 
+
+def find_external_urls(text: str) -> list[str]:
+    """Return HTTP(S) URLs excluding Twitter's own ``t.co`` shortlinks.
+
+    Twitter wraps every media attachment and link in a ``t.co`` redirect, so
+    raw ``find_urls`` conflates "user posted a spam link" with "user attached
+    an image".  This variant filters those out, leaving only non-Twitter URLs
+    that indicate deliberate external linking.
+
+    Args:
+        text: Raw post text.
+
+    Returns:
+        List of non-``t.co`` URL substrings, in order of appearance.
+    """
+    return [url for url in _URL_RE.findall(text) if not _TCO_RE.match(url)]
 
 def find_mentions(text: str) -> list[str]:
     """Return all @mention handles in the text (without the ``@``).
